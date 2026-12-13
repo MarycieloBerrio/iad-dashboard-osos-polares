@@ -1,26 +1,26 @@
 [theme]
 base = "light"
-primaryColor = "#252525"
+primaryColor = "#245F75"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F7F7F7"
+secondaryBackgroundColor = "#F4F9FB"
 textColor = "#111111"
-linkColor = "#252525"
-borderColor = "#D1D1D1"
+linkColor = "#245F75"
+borderColor = "#C7DCE4"
 font = "sans-serif"
 headingFont = "serif"
 baseRadius = "none"
 paddingTop = "1rem"
 paddingBottom = "2rem"
-chartCategoricalColors = ["#242424", "#555555", "#777777", "#999999", "#BBBBBB"]
-dataframeHeaderBackgroundColor = "#F1F1F1"
+chartCategoricalColors = ["#245F75", "#347D95", "#5E9AAD", "#83B4C2", "#A8CDD6"]
+dataframeHeaderBackgroundColor = "#E9F3F6"
 dataframeHeaderTextColor = "#111111"
 
 [theme.sidebar]
-backgroundColor = "#F7F7F7"
+backgroundColor = "#F4F9FB"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#111111"
 codeTextColor = "#111111"
-borderColor = "#D1D1D1"
-primaryColor = "#252525"
-linkColor = "#252525"
+borderColor = "#C7DCE4"
+primaryColor = "#245F75"
+linkColor = "#245F75"
 

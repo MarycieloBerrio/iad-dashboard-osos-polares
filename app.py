@@ -1,5 +1,7 @@
 """Panel de una página basado en la matriz P1 de BerrioZapataM.ipynb."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -16,6 +18,7 @@ CLAVES_PESOS = {
     "Emisiones": "peso_emisiones",
 }
 EMISIONES_MAXIMAS_SIN_FILTRO = 6.0
+ASSETS = Path(__file__).resolve().parent / "assets"
 
 
 def matriz_p1() -> tuple[pd.DataFrame, pd.Series]:
@@ -153,6 +156,49 @@ st.set_page_config(
     layout="wide",
 )
 
+st.html(
+    """
+    <style>
+      @keyframes entrada-suave {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .st-key-introduccion,
+      .st-key-paisaje,
+      .st-key-recomendacion,
+      .st-key-grafico-cobertura,
+      .st-key-grafico-victorias,
+      .st-key-habitat {
+        animation: entrada-suave 650ms ease-out both;
+      }
+      .st-key-paisaje { animation-delay: 80ms; }
+      .st-key-recomendacion { animation-delay: 150ms; }
+      .st-key-grafico-cobertura,
+      .st-key-grafico-victorias { animation-delay: 190ms; }
+      .st-key-paisaje img,
+      .st-key-habitat img { border-radius: 10px; }
+      .st-key-recomendacion {
+        border-left: 4px solid #347D95;
+        transition: box-shadow 220ms ease;
+      }
+      .st-key-recomendacion:hover {
+        box-shadow: 0 8px 24px rgba(34, 87, 109, 0.10);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .st-key-introduccion,
+        .st-key-paisaje,
+        .st-key-recomendacion,
+        .st-key-grafico-cobertura,
+        .st-key-grafico-victorias,
+        .st-key-habitat {
+          animation: none;
+          transition: none;
+        }
+      }
+    </style>
+    """
+)
+
 if "cobertura_minima" not in st.session_state:
     st.session_state["cobertura_minima"] = 0
 if "emisiones_maximas" not in st.session_state:
@@ -199,11 +245,20 @@ with st.sidebar:
         "de la matriz P1 original, incluso al filtrar ofertas."
     )
 
-st.title("Monitoreo de osos polares en la bahía de Hudson")
-st.caption(
-    "Comparación de cinco ofertas simuladas para 20 sectores costeros durante "
-    "10 semanas · Datos y método: BerrioZapataM.ipynb"
-)
+with st.container(key="introduccion"):
+    st.title("Monitoreo de osos polares en la bahía de Hudson")
+    st.caption(
+        "Comparación de cinco ofertas simuladas para 20 sectores costeros durante "
+        "10 semanas · Datos y método: BerrioZapataM.ipynb"
+    )
+
+with st.container(key="paisaje"):
+    st.image(
+        ASSETS / "oso-polar-costa.png",
+        width="stretch",
+        alt="Un oso polar camina por una costa nevada junto al agua y el hielo.",
+    )
+    st.caption("Paisaje ilustrativo generado con IA; no es una observación de la campaña.")
 
 suma_pesos = pesos_ingresados.sum()
 pesos_actuales = pesos_ingresados / suma_pesos if suma_pesos > 0 else None
@@ -212,7 +267,7 @@ admisibles = P1.index[
     & (P1["Emisiones"] <= emisiones_maximas)
 ]
 
-with st.container(border=True):
+with st.container(border=True, key="recomendacion"):
     st.subheader("Recomendación por L2")
     if pesos_actuales is None:
         st.error("Ingresa al menos un peso mayor que cero para calcular L2.")
@@ -259,7 +314,8 @@ st.caption(
     "Las gráficas utilizan P1 y los pesos originales. La sensibilidad reúne 20 "
     "juegos de pesos Dirichlet con semilla 26; los filtros no cambian este análisis."
 )
-col_cobertura, col_victorias = st.container(), st.container()
+col_cobertura = st.container(key="grafico-cobertura")
+col_victorias = st.container(key="grafico-victorias")
 with col_cobertura:
     with st.container(border=True):
         st.markdown("**Cobertura frente a emisiones**")
@@ -295,7 +351,7 @@ with col_cobertura:
                     {
                         "type": "scatter",
                         "symbolSize": 16,
-                        "itemStyle": {"color": "#555555"},
+                        "itemStyle": {"color": "#347D95"},
                         "label": {"show": True, "formatter": "{@Oferta}", "position": "top"},
                         "encode": {
                             "x": "Emisiones (t CO₂e)",
@@ -329,7 +385,7 @@ with col_victorias:
                 "series": [
                     {
                         "type": "bar",
-                        "itemStyle": {"color": "#555555"},
+                        "itemStyle": {"color": "#347D95"},
                         "label": {"show": True, "position": "top"},
                         "encode": {"x": "Oferta", "y": "Victorias"},
                     }
@@ -338,4 +394,16 @@ with col_victorias:
             height=320,
             alt="E gana los 20 escenarios de sensibilidad; A, B, C y D no ganan ninguno.",
         )
+
+with st.container(key="habitat"):
+    st.subheader("Hábitat ilustrado")
+    st.image(
+        ASSETS / "osa-y-cria.png",
+        width="stretch",
+        alt="Una osa polar y su cría descansan juntas sobre hielo costero junto al agua.",
+    )
+    st.caption(
+        "Imagen ilustrativa generada con IA. Las ofertas, la matriz P1 y los "
+        "resultados del análisis provienen del notebook y son simulados."
+    )
 
